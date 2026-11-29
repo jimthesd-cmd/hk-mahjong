@@ -122,6 +122,17 @@ export function startTable(): void {
   app.addEventListener('pointerdown', unlockAudio);
   app.addEventListener('keydown', unlockAudio);
 
+  const clips: Record<string, HTMLAudioElement | undefined> = {};
+  /** Plays a Kenney clip from public/sounds; falls back to a generated tone if the browser cannot play it. */
+  function playClip(name: 'discard' | 'alert' | 'win', fallback: () => void): void {
+    if (!settings.sound) return;
+    try {
+      const clip = clips[name] ??= new Audio(`sounds/${name}.ogg`);
+      clip.currentTime = 0;
+      void clip.play().catch(fallback);
+    } catch { fallback(); }
+  }
+
   function tones(notes: number[], duration: number, volume = 0.045): void {
     if (!settings.sound || !audio || audio.state !== 'running') return;
     notes.forEach((frequency, index) => {
@@ -175,7 +186,7 @@ export function startTable(): void {
     if (settingsOpen || state.pending.kind === 'handOver') return;
     clearTimeout(timer);
     act(state, state.pending.seat, action);
-    if (action.type === 'discard') tones([280], 0.07, 0.025);
+    if (action.type === 'discard') playClip('discard', () => tones([280], 0.07, 0.025));
     hint = null;
     selected = null;
     selectedIndex = -1;
@@ -515,14 +526,14 @@ export function startTable(): void {
     if (state.pending.kind === 'handOver' && !settled) {
       state.pending.result.payments.forEach((payment, seat) => { scores[seat] += payment; });
       settled = true;
-      if (state.pending.result.winner === 0) tones([523, 659, 784, 1047], 0.13);
+      if (state.pending.result.winner === 0) playClip('win', () => tones([523, 659, 784, 1047], 0.13));
       saveGame();
     }
     render();
     const pending = state.pending;
     if (pending !== soundedPending) {
       if (pending.kind !== 'handOver' && pending.seat === 0 &&
-        (pending.kind === 'claim' || pending.kind === 'flower' || pending.canSelfDraw)) tones([659, 880], 0.15);
+        (pending.kind === 'claim' || pending.kind === 'flower' || pending.canSelfDraw)) playClip('alert', () => tones([659, 880], 0.15));
       soundedPending = pending;
     }
     if (pending.kind !== 'handOver' && pending.seat !== 0) {
