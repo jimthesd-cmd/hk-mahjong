@@ -18,4 +18,5 @@ Single-player Hong Kong mahjong web app for elderly players. Static site (Vite +
 - Tile art: FluffyStuff/riichi-mahjong-tiles (CC0) plus our own flower SVGs. Record sources in `CREDITS.md`.
 
 ## Git
-- Commit locally when a milestone passes its check. Do NOT create a GitHub repository or push (owner does that).
+- Commit when a milestone passes its check. Remote: public repo `jimthesd-cmd/hk-mahjong`, branch `main`; pushing `main` deploys https://jimthesd-cmd.github.io/hk-mahjong/ via GitHub Actions.
+- The repo is public: commits must use the GitHub noreply email already set in this repo's git config, never the owner's real email.
