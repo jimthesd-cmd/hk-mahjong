@@ -1,4 +1,4 @@
-import { act, newHand, nextHand, type Action } from '../engine/game';
+import { act, newHand, nextHand, type Action, type Pending } from '../engine/game';
 import { chooseClaim, chooseTurnAction } from '../engine/ai';
 import { PLAY_TILES, sameTile, tileName, type PlayTile, type Seat, type Tile } from '../engine/tiles';
 import './table.css';
@@ -182,11 +182,39 @@ export function startTable(): void {
     saveStored('mj.game', { ...rotation, scores });
   }
 
+  /** Says a claim or win aloud with the device's Cantonese (zh-HK) voice, when 聲音 is on. */
+  function say(text: string): void {
+    if (!settings.sound || !('speechSynthesis' in window)) return;
+    try {
+      const voice = speechSynthesis.getVoices().find(v => /zh[-_]HK|yue/i.test(v.lang));
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'zh-HK';
+      utterance.rate = 0.9;
+      if (voice) utterance.voice = voice;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(utterance);
+    } catch { /* No speech on this device; play continues silently. */ }
+  }
+  const meldSignature = () => state.players.map(player => player.melds.map(set => set.kind).join(','));
+
   function decide(action: Action): void {
     if (settingsOpen || state.pending.kind === 'handOver') return;
     clearTimeout(timer);
+    const before = meldSignature();
     act(state, state.pending.seat, action);
     if (action.type === 'discard') playClip('discard', () => tones([280], 0.07, 0.025));
+    const after = meldSignature();
+    const changed = after.findIndex((melds, seat) => melds !== before[seat]);
+    const now = state.pending as Pending; // act() changed it after the earlier check
+    if (now.kind === 'handOver' && now.result.winner !== null) {
+      const result = now.result;
+      say(result.items.some(item => item.name === '花糊' || item.name === '八仙過海') ? '花糊'
+        : result.discarder === null ? '自摸' : '食糊');
+    } else if (changed !== -1) {
+      const kind = state.players[changed].melds.at(-1)?.kind;
+      const kongAdded = after[changed].split('kong').length > before[changed].split('kong').length;
+      say(kongAdded ? '槓' : kind === 'chow' ? '上' : kind === 'pung' ? '碰' : '槓');
+    }
     hint = null;
     selected = null;
     selectedIndex = -1;
