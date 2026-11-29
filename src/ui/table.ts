@@ -199,7 +199,9 @@ export function startTable(): void {
     const panel = element('section', `seat seat-${seat}`);
     const title = element('h2', '', `${names[seat]}　${winds[player.wind]}　${scores[seat] > 0 ? '+' : ''}${scores[seat]}`);
     if (seat === state.dealer) title.append(element('strong', 'dealer', '莊'));
-    if (state.pending.kind !== 'handOver' && state.pending.seat === seat) panel.classList.add('active');
+    const turnSeat = state.pending.kind === 'handOver' ? null
+      : state.pending.kind === 'claim' ? state.claimRound?.discarder ?? state.pending.seat : state.pending.seat;
+    if (turnSeat === seat) panel.classList.add('active');
     panel.append(title);
     if (seat !== 0) {
       const backs = element('div', 'backs');
