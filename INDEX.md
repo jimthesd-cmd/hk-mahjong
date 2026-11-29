@@ -14,14 +14,17 @@
 - `CREDITS.md` — tile art sources and CC0 licences, including project-drawn flowers/seasons.
 - `src/engine/` — pure TypeScript hand loop, AI, tiles, wall, dealing, hand analysis, claims, scoring and payment, with engine tests.
 - `src/engine/game.ts` — `newHand`/`act` decision loop, hand results and `nextHand` dealer/round rotation.
-- `src/engine/ai.ts` — 容易 turn and claim choices; difficulty parameter reserved for later levels.
+- `src/engine/ai.ts` — unchanged 容易 choices; 普通 scoring targets, shanten/useful-draw choices and claims; 困難 higher-faan targets, public-tile danger and folding.
+- `src/engine/shanten.ts` — standard, 十三么 and optional 七對子 distance; declared melds and 對對糊 target support.
+- `src/engine/shanten.test.ts` — complete/ready/one-/two-shanten shapes, declared melds and special hands.
+- `src/engine/ai.test.ts` — seeded 200-hand 普通 win-rate and 300-hand 困難 versus 普通 deal-in comparisons at minimum 3 faan.
 - `src/engine/game.test.ts` — 200 seeded AI hands, tile conservation/payments, claim priority, robbing a kong and dealer/wind rotation.
 - `src/engine/scoring.ts` — faan items, best winning decomposition, limits, minimum and flower wins.
 - `src/engine/scoring.test.ts` — scoring items, settings, flowers and winning-context tests.
 - `src/engine/payment.ts` — faan-to-points table and four-seat settlement.
 - `src/engine/payment.test.ts` — payment table, discard/self-draw amounts and balanced deltas.
 - `src/ui/` — plain DOM playable table and high-contrast tablet layout.
-- `src/ui/table.ts` — engine-driven table/容易 AI, scoring overlay, settings panel, guarded `mj.settings` and `mj.game` storage for settings, scores and dealer/round rotation.
+- `src/ui/table.ts` — engine-driven table using the stored AI difficulty, scoring overlay, settings panel, guarded `mj.settings` and `mj.game` storage for settings, scores and dealer/round rotation.
 - `src/ui/table.css` — large tiles/buttons, table layout, scoring and full-screen settings styles.
 - `public/tiles/` — FluffyStuff Regular tile SVGs and eight project-drawn flower/season symbols, all CC0.
 - `.github/workflows/deploy.yml` — Node 22 test, build and GitHub Pages deployment.

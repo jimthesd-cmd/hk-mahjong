@@ -356,7 +356,7 @@ export function startTable(): void {
     select('花牌', ['開', '關'], settings.flowersOn ? '開' : '關', value => { settings.flowersOn = value === '開'; });
     select('電腦難度', ['容易', '普通', '困難'], settings.difficulty, value => { settings.difficulty = value as Settings['difficulty']; });
     select('聲音', ['開', '關'], settings.sound ? '開' : '關', value => { settings.sound = value === '開'; });
-    panel.append(element('p', '', '電腦暫時只用容易；聲音功能稍後加入。'));
+    panel.append(element('p', '', '聲音功能稍後加入。'));
     const resetArea = element('div', 'reset-area');
     const reset = button('重設分數', () => {
       const confirm = button('確定', () => {
@@ -406,8 +406,8 @@ export function startTable(): void {
     const pending = state.pending;
     if (pending.kind !== 'handOver' && pending.seat !== 0) {
       timer = setTimeout(() => decide(pending.kind === 'claim'
-        ? chooseClaim(state, pending.seat, Math.random, '容易')
-        : chooseTurnAction(state, pending.seat, Math.random, '容易')), 700);
+        ? chooseClaim(state, pending.seat, Math.random, settings.difficulty)
+        : chooseTurnAction(state, pending.seat, Math.random, settings.difficulty)), 700);
     }
   }
   saveGame();
