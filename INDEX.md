@@ -11,12 +11,15 @@
 - `index.html` — Traditional Chinese app entry point.
 - `src/main.ts` — placeholder 香港麻雀 heading.
 - `CREDITS.md` — tile art sources and licences (added in milestone 2).
-- `src/engine/` — pure TypeScript tiles, wall, dealing, hand analysis, claims, scoring and payment, with engine tests.
+- `src/engine/` — pure TypeScript hand loop, AI, tiles, wall, dealing, hand analysis, claims, scoring and payment, with engine tests.
+- `src/engine/game.ts` — `newHand`/`act` decision loop, hand results and `nextHand` dealer/round rotation.
+- `src/engine/ai.ts` — 容易 turn and claim choices; difficulty parameter reserved for later levels.
+- `src/engine/game.test.ts` — 200 seeded AI hands, tile conservation/payments, claim priority, robbing a kong and dealer/wind rotation.
 - `src/engine/scoring.ts` — faan items, best winning decomposition, limits, minimum and flower wins.
 - `src/engine/scoring.test.ts` — scoring items, settings, flowers and winning-context tests.
 - `src/engine/payment.ts` — faan-to-points table and four-seat settlement.
 - `src/engine/payment.test.ts` — payment table, discard/self-draw amounts and balanced deltas.
 - `src/ui/` — table, scoring screen, settings (planned).
-- `public/tiles/` — tile SVGs (planned).
+- `public/tiles/` — tile SVGs (FluffyStuff Regular set, CC0; flowers to be added).
 - `.github/workflows/deploy.yml` — Node 22 test, build and GitHub Pages deployment.
 - `package-lock.json` — locked dependency versions (used by `npm ci` in the workflow).
