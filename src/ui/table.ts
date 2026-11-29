@@ -20,7 +20,7 @@ interface SavedGame {
   roundStartDealer: Seat;
 }
 const defaults: Settings = { minFaan: 3, faanCap: 10, sevenPairs: false,
-  flowersOn: true, difficulty: '容易', sound: true };
+  flowersOn: true, difficulty: '普通', sound: true };
 
 function readStored<T>(key: string): Partial<T> {
   try {
@@ -43,7 +43,8 @@ function loadSettings(): Settings {
       ? saved.minFaan! : defaults.minFaan,
     sevenPairs: typeof saved.sevenPairs === 'boolean' ? saved.sevenPairs : defaults.sevenPairs,
     flowersOn: typeof saved.flowersOn === 'boolean' ? saved.flowersOn : defaults.flowersOn,
-    difficulty: saved.difficulty === '普通' || saved.difficulty === '困難' ? saved.difficulty : '容易',
+    difficulty: saved.difficulty === '容易' || saved.difficulty === '普通' || saved.difficulty === '困難'
+      ? saved.difficulty : defaults.difficulty,
     sound: typeof saved.sound === 'boolean' ? saved.sound : defaults.sound,
   };
 }
@@ -98,6 +99,9 @@ export function startTable(): void {
     roundStartDealer: isSeat(saved.roundStartDealer) ? saved.roundStartDealer : dealer });
   let selected: PlayTile | null = null;
   let selectedIndex = -1;
+  let hint: Action | null = null;
+  let audio: AudioContext | undefined;
+  let soundedPending: typeof state.pending | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let settled = false;
   const scores: number[] = Array.isArray(saved.scores) && saved.scores.length === 4 &&
@@ -107,6 +111,58 @@ export function startTable(): void {
   const app = element('main', 'table');
   app.setAttribute('aria-label', '香港麻雀牌桌');
   document.body.append(app);
+
+  function unlockAudio(): void {
+    if (!settings.sound) return;
+    try {
+      audio ??= new AudioContext();
+      if (audio.state === 'suspended') void audio.resume().catch(() => {});
+    } catch { /* Audio may be unavailable; play continues silently. */ }
+  }
+  app.addEventListener('pointerdown', unlockAudio);
+  app.addEventListener('keydown', unlockAudio);
+
+  function tones(notes: number[], duration: number, volume = 0.045): void {
+    if (!settings.sound || !audio || audio.state !== 'running') return;
+    notes.forEach((frequency, index) => {
+      const oscillator = audio!.createOscillator();
+      const gain = audio!.createGain();
+      const start = audio!.currentTime + index * duration;
+      oscillator.type = 'sine';
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(volume, start + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + duration - 0.01);
+      oscillator.connect(gain);
+      gain.connect(audio!.destination);
+      oscillator.start(start);
+      oscillator.stop(start + duration);
+      oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+    });
+  }
+
+  function humanTiles(): { tiles: PlayTile[]; drawn: PlayTile | null } {
+    const tiles = [...state.players[0].tiles];
+    const drawn = state.pending.kind === 'turn' && state.pending.seat === 0 ? state.drawnTile : null;
+    const index = drawn ? tiles.indexOf(drawn) : -1;
+    if (index >= 0) tiles.splice(index, 1);
+    tiles.sort((a, b) => PLAY_TILES.findIndex(tile => sameTile(tile, a)) -
+      PLAY_TILES.findIndex(tile => sameTile(tile, b)));
+    if (index >= 0) tiles.push(drawn!);
+    return { tiles, drawn: index >= 0 ? drawn : null };
+  }
+
+  function showHint(): void {
+    hint = chooseTurnAction(state, 0, Math.random, '普通');
+    selected = null;
+    selectedIndex = -1;
+    if (hint.type === 'discard') {
+      const tile = hint.tile;
+      selectedIndex = humanTiles().tiles.findIndex(held => sameTile(held, tile));
+      selected = humanTiles().tiles[selectedIndex];
+    }
+    render();
+  }
 
   function saveGame(): void {
     const rotation = state.pending.kind === 'handOver'
@@ -119,6 +175,8 @@ export function startTable(): void {
     if (settingsOpen || state.pending.kind === 'handOver') return;
     clearTimeout(timer);
     act(state, state.pending.seat, action);
+    if (action.type === 'discard') tones([280], 0.07, 0.025);
+    hint = null;
     selected = null;
     selectedIndex = -1;
     update();
@@ -171,6 +229,8 @@ export function startTable(): void {
   function offer(label: string, action: Action, tiles: readonly Tile[] = []): HTMLButtonElement {
     const node = button(label, () => decide(action));
     tiles.forEach(tile => node.append(tileView(tile)));
+    if (hint?.type === action.type && (action.type !== 'concealedKong' && action.type !== 'addedKong' ||
+      (hint.type === action.type && sameTile(hint.tile, action.tile)))) node.classList.add('hinted');
     return node;
   }
 
@@ -182,15 +242,16 @@ export function startTable(): void {
     const isTurn = pending.kind === 'turn' && pending.seat === 0;
     const hand = element('div', 'hand');
     hand.setAttribute('aria-label', '你的手牌');
-    const sorted = [...state.players[0].tiles].sort((a, b) =>
-      PLAY_TILES.findIndex(tile => sameTile(tile, a)) - PLAY_TILES.findIndex(tile => sameTile(tile, b)));
+    const { tiles: sorted, drawn } = humanTiles();
     sorted.forEach((tile, index) => {
       const node = button('', () => {
         selected = tile;
+        hint = null;
         selectedIndex = index;
         render();
       });
       node.className = 'hand-tile';
+      if (drawn && index === sorted.length - 1) node.classList.add('drawn');
       node.disabled = !isTurn;
       node.setAttribute('aria-label', `選擇${tileName(tile)}`);
       node.setAttribute('aria-pressed', String(selectedIndex === index));
@@ -202,12 +263,16 @@ export function startTable(): void {
     else if (pending.seat !== 0) prompt.textContent = `${names[pending.seat]}${pending.kind === 'claim' ? '考慮上碰槓' : '打牌中'}`;
     else if (pending.kind === 'flower') {
       prompt.textContent = '可以花糊';
-      actions.append(offer('花糊', { type: 'win' }), offer('過', { type: 'pass' }));
+      actions.append(offer('花糊', { type: 'win' }), button('提示', showHint), offer('過', { type: 'pass' }));
     } else if (pending.kind === 'claim') {
       const labels = { win: '食糊', pung: '碰', kong: '槓', chow: '上', pass: '過' };
       prompt.textContent = '可以' + pending.options.filter(option => option !== 'pass').map(option => labels[option]).join('、');
-      if (state.claimRound) prompt.append('：', tileView(state.claimRound.tile));
-      pending.options.forEach(option => {
+      if (state.claimRound) {
+        const { tile, discarder, robbingKong } = state.claimRound;
+        prompt.prepend(`${names[discarder]}${robbingKong ? '加槓' : '打出'} ${tileName(tile)} — `);
+        prompt.append(tileView(tile));
+      }
+      [...pending.options.filter(option => option !== 'pass'), 'pass' as const].forEach(option => {
         if (option === 'chow') pending.chowOptions.forEach((meld, index) =>
           actions.append(offer('上', { type: 'chow', option: index }, meld.tiles)));
         else actions.append(offer(labels[option], { type: option }));
@@ -222,9 +287,15 @@ export function startTable(): void {
       pending.addedKongs.forEach(tile => actions.append(offer('槓（加槓）', { type: 'addedKong', tile }, [tile])));
       const discard = button('打牌', () => { if (selected) decide({ type: 'discard', tile: selected }); });
       discard.disabled = selected === null;
-      actions.append(discard);
+      actions.append(button('提示', showHint), discard);
     }
-    panel.append(hand, prompt, actions);
+    panel.append(hand);
+    if ((pending.kind === 'claim' || pending.kind === 'flower') && pending.seat === 0) {
+      const banner = element('section', 'claim-banner');
+      banner.setAttribute('aria-label', '請選擇上碰槓或食糊');
+      banner.append(prompt, actions);
+      panel.append(banner);
+    } else panel.append(prompt, actions);
   }
 
   function render(): void {
@@ -237,6 +308,7 @@ export function startTable(): void {
     const human = seatView(0);
     humanControls(human);
     app.append(human);
+    app.querySelectorAll<HTMLElement>('.discards').forEach(grid => { grid.scrollTop = grid.scrollHeight; });
     const settingsButton = button('設定', openSettings);
     settingsButton.classList.add('settings-button');
     app.append(settingsButton);
@@ -253,7 +325,10 @@ export function startTable(): void {
         title = names[result.winner] + (flowerWin ? '花糊' : result.discarder === null ? '自摸' : '食糊');
         if (result.discarder !== null) title += `（${names[result.discarder]}出銃）`;
       }
-      dialog.append(element('h1', '', title));
+      dialog.append(element('h1', 'result-title', title));
+      const content = element('div', 'result-content');
+      dialog.append(content);
+      const summary = element('div', 'score-summary');
       if (result.winner !== null) {
         const hand = element('div', 'winning-hand');
         const concealed = element('div', 'winning-group');
@@ -270,7 +345,7 @@ export function startTable(): void {
         hand.append(concealed);
         result.melds.forEach(meld => {
           const group = element('div', 'winning-group');
-          group.append(element('h2', '', meld.concealed ? '暗槓' : '上碰槓'));
+          group.append(element('h2', '', meld.concealed ? '暗槓' : { chow: '上', pung: '碰', kong: '槓' }[meld.kind]));
           meld.tiles.forEach(tile => group.append(tileView(tile)));
           hand.append(group);
         });
@@ -287,11 +362,11 @@ export function startTable(): void {
           });
           hand.append(flowers);
         }
-        dialog.append(hand, element('p', '', '黃框為食糊牌'));
+        content.append(hand, element('p', 'winning-note', '黃框為食糊牌'));
         const faan = element('div', 'faan-items');
         result.items.forEach(item => faan.append(element('div', 'score-line', `${item.name}　${item.faan} 番`)));
         faan.append(element('strong', 'faan-total', `總共 ${result.total} 番${result.isLimit || result.total >= state.settings.faanCap ? '　爆棚' : ''}`));
-        dialog.append(faan);
+        summary.append(faan);
       }
       const payments = element('section', 'payments');
       payments.append(element('h2', '', '本局分數'));
@@ -300,19 +375,25 @@ export function startTable(): void {
       const totals = element('section', 'totals');
       totals.append(element('h2', '', '累計分數'));
       scores.forEach((score, seat) => totals.append(element('div', '', `${names[seat]} ${signed(score)}`)));
-      dialog.append(payments, totals);
+      const balances = element('div', 'score-payments');
+      balances.append(payments, totals);
+      summary.append(balances);
+      content.append(summary);
       const next = button('新一局', () => {
         state = newHand({ ...nextHand(result, state.dealer, state.roundWind), settings });
         settled = false;
+        hint = null;
         selected = null;
         selectedIndex = -1;
         saveGame();
         update();
       });
-      dialog.append(next);
+      const footer = element('div', 'result-footer');
+      footer.append(next);
+      dialog.append(footer);
       overlay.append(dialog);
       app.append(overlay);
-      next.focus();
+      next.focus({ preventScroll: true });
     }
   }
 
@@ -328,35 +409,66 @@ export function startTable(): void {
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-modal', 'true');
     panel.setAttribute('aria-label', '設定');
-    panel.append(element('h1', '', '設定'), element('p', '', '新設定由下一局開始'));
+    const header = element('header', 'settings-header');
+    header.append(element('h1', '', '設定'));
+    const content = element('div', 'settings-content');
+    content.append(element('p', '', '新設定由下一局開始'));
+    panel.append(header, content);
     const background = Array.from(app.children) as HTMLElement[];
     background.forEach(node => { node.inert = true; });
-    const select = (label: string, options: readonly string[], value: string, change: (value: string) => void) => {
-      const row = element('label', 'setting-row', label);
-      const control = element('select');
-      options.forEach(option => control.append(new Option(option, option)));
-      control.value = value;
-      control.addEventListener('change', () => {
-        change(control.value);
-        saveStored('mj.settings', settings);
-      });
-      row.append(control);
-      panel.append(row);
-      return control;
-    };
-    const minimum = select('最少番數', Array.from({ length: settings.faanCap + 1 }, (_, n) => String(n)),
-      String(settings.minFaan), value => { settings.minFaan = Number(value); });
-    select('番數上限', ['8', '9', '10', '11', '12', '13'], String(settings.faanCap), value => {
-      settings.faanCap = Number(value);
+    const refreshers: (() => void)[] = [];
+    const save = () => {
       settings.minFaan = Math.min(settings.minFaan, settings.faanCap);
-      minimum.replaceChildren(...Array.from({ length: settings.faanCap + 1 }, (_, n) => new Option(String(n), String(n))));
-      minimum.value = String(settings.minFaan);
+      saveStored('mj.settings', settings);
+      refreshers.forEach(refresh => refresh());
+    };
+    const stepper = (label: string, key: 'minFaan' | 'faanCap', low: number, high: () => number) => {
+      const row = element('div', 'setting-row');
+      row.append(element('strong', '', label));
+      const controls = element('div', 'setting-options');
+      const value = element('output', 'setting-number');
+      value.setAttribute('aria-live', 'polite');
+      const minus = button('−', () => { settings[key] = Math.max(low, settings[key] - 1); save(); });
+      const plus = button('+', () => { settings[key] = Math.min(high(), settings[key] + 1); save(); });
+      minus.setAttribute('aria-label', `減少${label}`);
+      plus.setAttribute('aria-label', `增加${label}`);
+      refreshers.push(() => {
+        value.textContent = String(settings[key]);
+        minus.disabled = settings[key] <= low;
+        plus.disabled = settings[key] >= high();
+      });
+      controls.append(minus, value, plus);
+      row.append(controls);
+      content.append(row);
+    };
+    stepper('最少番數', 'minFaan', 0, () => settings.faanCap);
+    stepper('番數上限', 'faanCap', 8, () => 13);
+    const toggles = (label: string, options: readonly string[], current: () => string, change: (value: string) => void) => {
+      const row = element('div', 'setting-row');
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', label);
+      row.append(element('strong', '', label));
+      const controls = element('div', 'setting-options');
+      options.forEach(option => {
+        const node = button(option, () => { change(option); save(); });
+        refreshers.push(() => {
+          node.setAttribute('aria-pressed', String(current() === option));
+          node.classList.toggle('chosen', current() === option);
+        });
+        controls.append(node);
+      });
+      row.append(controls);
+      content.append(row);
+    };
+    toggles('七對子', ['開', '關'], () => settings.sevenPairs ? '開' : '關', value => { settings.sevenPairs = value === '開'; });
+    toggles('花牌', ['開', '關'], () => settings.flowersOn ? '開' : '關', value => { settings.flowersOn = value === '開'; });
+    toggles('電腦難度', ['容易', '普通', '困難'], () => settings.difficulty, value => { settings.difficulty = value as Settings['difficulty']; });
+    toggles('聲音', ['開', '關'], () => settings.sound ? '開' : '關', value => {
+      settings.sound = value === '開';
+      if (settings.sound) unlockAudio();
+      else if (audio) void audio.suspend().catch(() => {});
     });
-    select('七對子', ['開', '關'], settings.sevenPairs ? '開' : '關', value => { settings.sevenPairs = value === '開'; });
-    select('花牌', ['開', '關'], settings.flowersOn ? '開' : '關', value => { settings.flowersOn = value === '開'; });
-    select('電腦難度', ['容易', '普通', '困難'], settings.difficulty, value => { settings.difficulty = value as Settings['difficulty']; });
-    select('聲音', ['開', '關'], settings.sound ? '開' : '關', value => { settings.sound = value === '開'; });
-    panel.append(element('p', '', '聲音功能稍後加入。'));
+    refreshers.forEach(refresh => refresh());
     const resetArea = element('div', 'reset-area');
     const reset = button('重設分數', () => {
       const confirm = button('確定', () => {
@@ -377,15 +489,16 @@ export function startTable(): void {
       update();
       app.querySelector<HTMLButtonElement>('.settings-button')?.focus();
     });
-    panel.append(resetArea, close);
+    content.append(resetArea);
+    header.append(close);
     overlay.append(panel);
     app.append(overlay);
-    minimum.focus();
+    close.focus({ preventScroll: true });
     // Keep keyboard focus within the full-screen settings panel.
     overlay.addEventListener('keydown', event => {
       if (event.key === 'Escape') { event.preventDefault(); close.click(); }
       if (event.key !== 'Tab') return;
-      const controls = Array.from(panel.querySelectorAll<HTMLElement>('button, select'));
+      const controls = Array.from(panel.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));
       const first = controls[0];
       const last = controls[controls.length - 1];
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
@@ -400,10 +513,16 @@ export function startTable(): void {
     if (state.pending.kind === 'handOver' && !settled) {
       state.pending.result.payments.forEach((payment, seat) => { scores[seat] += payment; });
       settled = true;
+      if (state.pending.result.winner === 0) tones([523, 659, 784, 1047], 0.13);
       saveGame();
     }
     render();
     const pending = state.pending;
+    if (pending !== soundedPending) {
+      if (pending.kind !== 'handOver' && pending.seat === 0 &&
+        (pending.kind === 'claim' || pending.kind === 'flower' || pending.canSelfDraw)) tones([659, 880], 0.15);
+      soundedPending = pending;
+    }
     if (pending.kind !== 'handOver' && pending.seat !== 0) {
       timer = setTimeout(() => decide(pending.kind === 'claim'
         ? chooseClaim(state, pending.seat, Math.random, settings.difficulty)

@@ -67,7 +67,7 @@ Points by faan: 0→1, 1→2, 2→4, 3→8, 4→16, 5→24, 6→32, 7→48, 8→
 - Running score starts at 0 for all four.
 
 ### Settings (localStorage)
-Minimum faan 3 (range 0–cap), faan cap 10 (range 8–13), 七對子 off, flowers on, difficulty 容易/普通/困難 (default 容易), sound on.
+Minimum faan 3 (range 0–cap), faan cap 10 (range 8–13), 七對子 off, flowers on, difficulty 容易/普通/困難 (default 普通), sound on.
 
 ### Computer players
 - 容易: discard mostly at random among isolated tiles; claim pung/chow rarely; always declare a win.

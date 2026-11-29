@@ -24,8 +24,8 @@
 - `src/engine/payment.ts` — faan-to-points table and four-seat settlement.
 - `src/engine/payment.test.ts` — payment table, discard/self-draw amounts and balanced deltas.
 - `src/ui/` — plain DOM playable table and high-contrast tablet layout.
-- `src/ui/table.ts` — engine-driven table using the stored AI difficulty, scoring overlay, settings panel, guarded `mj.settings` and `mj.game` storage for settings, scores and dealer/round rotation.
-- `src/ui/table.css` — large tiles/buttons, table layout, scoring and full-screen settings styles.
-- `public/tiles/` — FluffyStuff Regular tile SVGs and eight project-drawn flower/season symbols, all CC0.
+- `src/ui/table.ts` — engine-driven table using stored difficulty (default 普通), 普通 AI hints, generated Web Audio tones, scoring overlay, large-button settings panel, guarded `mj.settings` and `mj.game` storage for settings, scores and dealer/round rotation.
+- `src/ui/table.css` — large tiles/buttons, separated draw, central claim banner, responsive tablet layout, internally scrolling scoring/settings panels with fixed controls.
+- `public/tiles/` — FluffyStuff Regular tile SVGs (Haku adapted with a blue HK-style frame) and eight project-drawn flower/season symbols, all CC0.
 - `.github/workflows/deploy.yml` — Node 22 test, build and GitHub Pages deployment.
 - `package-lock.json` — locked dependency versions (used by `npm ci` in the workflow).
