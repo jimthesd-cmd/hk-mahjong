@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400">
+  <title>夏</title>
+  <text x="35" y="76" font-family="serif" font-size="55" font-weight="bold" fill="#234b85">2</text>
+  <circle cx="150" cy="135" r="43" fill="#b93c3c"/><g stroke="#b93c3c" stroke-width="9" stroke-linecap="round"><path d="M150 62 V78" transform="rotate(0 150 135)"/><path d="M150 62 V78" transform="rotate(45 150 135)"/><path d="M150 62 V78" transform="rotate(90 150 135)"/><path d="M150 62 V78" transform="rotate(135 150 135)"/><path d="M150 62 V78" transform="rotate(180 150 135)"/><path d="M150 62 V78" transform="rotate(225 150 135)"/><path d="M150 62 V78" transform="rotate(270 150 135)"/><path d="M150 62 V78" transform="rotate(315 150 135)"/></g>
+  <text x="150" y="358" text-anchor="middle" font-family="'Noto Serif CJK TC', 'Microsoft JhengHei', serif" font-size="120" font-weight="bold" fill="#234b85">夏</text>
+</svg>

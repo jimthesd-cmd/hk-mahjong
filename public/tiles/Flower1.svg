@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400">
+  <title>梅</title>
+  <text x="35" y="76" font-family="serif" font-size="55" font-weight="bold" fill="#b93c3c">1</text>
+  <path d="M85 210 Q135 145 207 91 M142 153 L106 99" fill="none" stroke="#306b42" stroke-width="9"/><g fill="#b93c3c"><ellipse cx="150" cy="100" rx="18" ry="38" transform="rotate(0 150 140)"/><ellipse cx="150" cy="100" rx="18" ry="38" transform="rotate(72 150 140)"/><ellipse cx="150" cy="100" rx="18" ry="38" transform="rotate(144 150 140)"/><ellipse cx="150" cy="100" rx="18" ry="38" transform="rotate(216 150 140)"/><ellipse cx="150" cy="100" rx="18" ry="38" transform="rotate(288 150 140)"/></g><circle cx="150" cy="140" r="11" fill="#234b85"/>
+  <text x="150" y="358" text-anchor="middle" font-family="'Noto Serif CJK TC', 'Microsoft JhengHei', serif" font-size="120" font-weight="bold" fill="#b93c3c">梅</text>
+</svg>

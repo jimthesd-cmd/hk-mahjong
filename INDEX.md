@@ -9,8 +9,9 @@
 - `vite.config.ts` — relative asset base for GitHub Pages.
 - `.gitignore` — excludes installed dependencies and build output.
 - `index.html` — Traditional Chinese app entry point.
-- `src/main.ts` — placeholder 香港麻雀 heading.
-- `CREDITS.md` — tile art sources and licences (added in milestone 2).
+- `src/main.ts` — starts the playable table.
+- `src/vite-env.d.ts` — Vite asset-base types for bundled tile URLs.
+- `CREDITS.md` — tile art sources and CC0 licences, including project-drawn flowers/seasons.
 - `src/engine/` — pure TypeScript hand loop, AI, tiles, wall, dealing, hand analysis, claims, scoring and payment, with engine tests.
 - `src/engine/game.ts` — `newHand`/`act` decision loop, hand results and `nextHand` dealer/round rotation.
 - `src/engine/ai.ts` — 容易 turn and claim choices; difficulty parameter reserved for later levels.
@@ -19,7 +20,7 @@
 - `src/engine/scoring.test.ts` — scoring items, settings, flowers and winning-context tests.
 - `src/engine/payment.ts` — faan-to-points table and four-seat settlement.
 - `src/engine/payment.test.ts` — payment table, discard/self-draw amounts and balanced deltas.
-- `src/ui/` — table, scoring screen, settings (planned).
-- `public/tiles/` — tile SVGs (FluffyStuff Regular set, CC0; flowers to be added).
+- `src/ui/` — plain DOM playable table (`table.ts`) and high-contrast tablet layout (`table.css`); engine-driven actions and 容易 AI.
+- `public/tiles/` — FluffyStuff Regular tile SVGs and eight project-drawn flower/season symbols, all CC0.
 - `.github/workflows/deploy.yml` — Node 22 test, build and GitHub Pages deployment.
 - `package-lock.json` — locked dependency versions (used by `npm ci` in the workflow).
