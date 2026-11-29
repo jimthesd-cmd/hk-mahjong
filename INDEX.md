@@ -20,7 +20,9 @@
 - `src/engine/scoring.test.ts` — scoring items, settings, flowers and winning-context tests.
 - `src/engine/payment.ts` — faan-to-points table and four-seat settlement.
 - `src/engine/payment.test.ts` — payment table, discard/self-draw amounts and balanced deltas.
-- `src/ui/` — plain DOM playable table (`table.ts`) and high-contrast tablet layout (`table.css`); engine-driven actions and 容易 AI.
+- `src/ui/` — plain DOM playable table and high-contrast tablet layout.
+- `src/ui/table.ts` — engine-driven table/容易 AI, scoring overlay, settings panel, guarded `mj.settings` and `mj.game` storage for settings, scores and dealer/round rotation.
+- `src/ui/table.css` — large tiles/buttons, table layout, scoring and full-screen settings styles.
 - `public/tiles/` — FluffyStuff Regular tile SVGs and eight project-drawn flower/season symbols, all CC0.
 - `.github/workflows/deploy.yml` — Node 22 test, build and GitHub Pages deployment.
 - `package-lock.json` — locked dependency versions (used by `npm ci` in the workflow).
