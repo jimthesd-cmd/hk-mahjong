@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400">
   <title>梅</title>
-  <text x="35" y="76" font-family="serif" font-size="55" font-weight="bold" fill="#b93c3c">1</text>
-  <path d="M85 210 Q135 145 207 91 M142 153 L106 99" fill="none" stroke="#306b42" stroke-width="9"/><g fill="#b93c3c"><ellipse cx="150" cy="100" rx="18" ry="38" transform="rotate(0 150 140)"/><ellipse cx="150" cy="100" rx="18" ry="38" transform="rotate(72 150 140)"/><ellipse cx="150" cy="100" rx="18" ry="38" transform="rotate(144 150 140)"/><ellipse cx="150" cy="100" rx="18" ry="38" transform="rotate(216 150 140)"/><ellipse cx="150" cy="100" rx="18" ry="38" transform="rotate(288 150 140)"/></g><circle cx="150" cy="140" r="11" fill="#234b85"/>
-  <text x="150" y="358" text-anchor="middle" font-family="'Noto Serif CJK TC', 'Microsoft JhengHei', serif" font-size="120" font-weight="bold" fill="#b93c3c">梅</text>
+  <text x="28" y="70" font-family="'Noto Serif CJK TC','Microsoft JhengHei',serif" font-weight="bold" font-size="60" fill="#b93c3c">1</text>
+  <path d="M70 245 Q140 200 235 60" fill="none" stroke="#5a3a1e" stroke-width="12" stroke-linecap="round"/><g fill="#e0457a"><ellipse cx="160" cy="88" rx="26" ry="42" transform="rotate(0 160 135)"/><ellipse cx="160" cy="88" rx="26" ry="42" transform="rotate(72 160 135)"/><ellipse cx="160" cy="88" rx="26" ry="42" transform="rotate(144 160 135)"/><ellipse cx="160" cy="88" rx="26" ry="42" transform="rotate(216 160 135)"/><ellipse cx="160" cy="88" rx="26" ry="42" transform="rotate(288 160 135)"/></g><circle cx="160" cy="135" r="16" fill="#f5c400"/>
+  <text x="150" y="370" text-anchor="middle" font-family="'Noto Serif CJK TC','Microsoft JhengHei',serif" font-weight="bold" font-size="125" fill="#b93c3c">梅</text>
 </svg>

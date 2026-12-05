@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400">
   <title>竹</title>
-  <text x="35" y="76" font-family="serif" font-size="55" font-weight="bold" fill="#b93c3c">4</text>
-  <g stroke="#306b42" stroke-width="12"><path d="M125 224 L125 73 M174 224 L174 89"/></g><g stroke="#000" stroke-width="4"><path d="M115 120 H135 M115 174 H135 M164 141 H184 M164 196 H184"/></g><g fill="#306b42"><path d="M127 138 Q79 104 74 83 Q115 85 127 138 M174 158 Q205 101 232 104 Q218 143 174 158 M125 190 Q80 168 69 142 Q106 147 125 190"/></g>
-  <text x="150" y="358" text-anchor="middle" font-family="'Noto Serif CJK TC', 'Microsoft JhengHei', serif" font-size="120" font-weight="bold" fill="#b93c3c">竹</text>
+  <text x="28" y="70" font-family="'Noto Serif CJK TC','Microsoft JhengHei',serif" font-weight="bold" font-size="60" fill="#b93c3c">4</text>
+  <g fill="#2f8a46"><rect x="105" y="40" width="26" height="215" rx="8"/><rect x="165" y="75" width="24" height="180" rx="8"/></g><g stroke="#1c5a2c" stroke-width="7"><line x1="100" y1="110" x2="136" y2="110"/><line x1="100" y1="185" x2="136" y2="185"/><line x1="160" y1="140" x2="194" y2="140"/><line x1="160" y1="205" x2="194" y2="205"/></g><g fill="#3fae5a"><ellipse cx="78" cy="95" rx="38" ry="11" transform="rotate(-25 78 95)"/><ellipse cx="225" cy="125" rx="38" ry="11" transform="rotate(25 225 125)"/><ellipse cx="228" cy="95" rx="34" ry="10" transform="rotate(-15 228 95)"/></g>
+  <text x="150" y="370" text-anchor="middle" font-family="'Noto Serif CJK TC','Microsoft JhengHei',serif" font-weight="bold" font-size="125" fill="#b93c3c">竹</text>
 </svg>

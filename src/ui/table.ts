@@ -335,7 +335,7 @@ export function startTable(): void {
       const banner = element('section', 'claim-banner');
       banner.setAttribute('aria-label', '請選擇上碰槓或食糊');
       banner.append(prompt, actions);
-      panel.append(banner);
+      panel.append(banner, element('div', 'prompt'), element('div', 'actions'));
     } else panel.append(prompt, actions);
   }
 
