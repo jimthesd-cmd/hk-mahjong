@@ -643,9 +643,11 @@ export function startTable(): void {
       soundedPending = pending;
     }
     if (pending.kind !== 'handOver' && pending.seat !== 0) {
-      timer = setTimeout(() => decide(pending.kind === 'claim'
+      // A computer pass on a discard is instant; real moves keep a short visible pause.
+      const choice = pending.kind === 'claim'
         ? chooseClaim(state, pending.seat, Math.random, settings.difficulty)
-        : chooseTurnAction(state, pending.seat, Math.random, settings.difficulty)), 700);
+        : chooseTurnAction(state, pending.seat, Math.random, settings.difficulty);
+      timer = setTimeout(() => decide(choice), choice.type === 'pass' ? 0 : 450);
     }
   }
   saveGame();
