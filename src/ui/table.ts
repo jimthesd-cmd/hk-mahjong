@@ -363,9 +363,12 @@ export function startTable(): void {
         const concealed = element('div', 'winning-group');
         concealed.append(element('h2', '', '手牌'));
         // The engine appends the winning draw/claim to the concealed hand.
-        result.tiles.forEach((tile, index) => {
+        const winningTile = result.tiles.at(-1);
+        const sortedTiles = [...result.tiles].sort((a, b) => PLAY_TILES.findIndex(tile => sameTile(tile, a)) -
+          PLAY_TILES.findIndex(tile => sameTile(tile, b)));
+        sortedTiles.forEach(tile => {
           const view = tileView(tile);
-          if (!flowerWin && index === result.tiles.length - 1) {
+          if (!flowerWin && tile === winningTile) {
             view.classList.add('winning-tile');
             view.setAttribute('aria-label', `${tileName(tile)}，食糊牌`);
           }

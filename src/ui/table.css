@@ -16,6 +16,7 @@ h2 { font-size: 24px; line-height: 1.3; margin: 0 0 4px; font-weight: 600; overf
 .seat-1, .seat-3 { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 0 12px; align-items: start; }
 .seat-1 > h2, .seat-3 > h2, .seat-1 > .discards, .seat-3 > .discards { grid-column: 1 / -1; }
 .seat-1 > .collections, .seat-3 > .collections { grid-column: 2; grid-row: 2; }
+.seat-1 > .collections .tile, .seat-3 > .collections .tile { width: 36px; height: 48px; }
 .seat-3 { grid-area: left; }
 .seat-1 { grid-area: right; }
 .seat-0 { grid-area: human; overflow: visible; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'name coll prompt' 'hand hand actions'; align-items: center; }
