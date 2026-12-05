@@ -313,6 +313,11 @@ export function startTable(): void {
       discard.disabled = selected === null;
       actions.append(discard);
     }
+    if (!drawn) {
+      const slot = element('span', 'hand-tile drawn slot');
+      slot.setAttribute('aria-hidden', 'true');
+      hand.append(slot);
+    }
     panel.append(hand);
     if ((pending.kind === 'claim' || pending.kind === 'flower') && pending.seat === 0) {
       const banner = element('section', 'claim-banner');

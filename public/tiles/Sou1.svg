@@ -1,2 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400">
-  <title>一索</title><g stroke="#1c3a22" stroke-width="5" stroke-linejoin="round"><path d="M95 250 L40 340 L80 330 L70 365 L120 300 Z" fill="#2f8a46"/><ellipse cx="150" cy="215" rx="85" ry="62" fill="#2f8a46"/><path d="M120 200 Q165 160 215 205 Q170 235 120 200Z" fill="#b93c3c"/><circle cx="215" cy="135" r="45" fill="#2f8a46"/><path d="M255 125 L292 140 L255 152 Z" fill="#e0a020"/><path d="M130 275 L120 330 M170 275 L180 330" fill="none" stroke="#e0a020" stroke-width="9"/></g><circle cx="228" cy="128" r="9" fill="#fff"/><circle cx="230" cy="128" r="5" fill="#111"/></svg>
+  <title>一索</title>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#e3141b" stroke-width="10">
+      <path d="M140 250 Q138 320 120 385"/><path d="M150 250 Q155 320 145 390"/><path d="M160 250 Q172 315 172 380"/><path d="M170 248 Q190 300 198 360"/><path d="M132 252 Q120 300 100 350"/>
+    </g>
+    <path d="M118 92 Q105 60 140 48 Q175 40 190 65 Q215 50 262 22 Q230 55 205 80" stroke="#e3141b" stroke-width="13"/>
+    <path d="M120 75 L100 70" stroke="#e3141b" stroke-width="13"/>
+    <circle cx="152" cy="112" r="40" stroke="#e3141b" stroke-width="11" fill="#fff"/>
+    <circle cx="150" cy="108" r="17" stroke="#111" stroke-width="10" fill="#fff"/>
+    <g stroke="#1aa538" stroke-width="12">
+      <path d="M128 152 Q85 140 72 175 Q62 215 110 240 Q150 255 180 240 Q215 225 225 180 Q228 140 200 132 Q182 135 178 160 Q175 195 150 205"/>
+      <path d="M112 155 Q115 190 140 210"/>
+      <path d="M14 290 Q80 280 112 245 M80 250 Q50 240 45 262 Q45 280 70 275 M180 240 Q215 252 240 238 Q265 225 252 208 Q235 200 230 222"/>
+    </g>
+    <g stroke="#1aa538" stroke-width="6">
+      <path d="M85 182 Q100 175 112 190"/><path d="M84 202 Q100 196 115 210"/>
+      <path d="M150 160 L148 195"/><path d="M162 160 L162 198"/><path d="M174 156 L176 192"/><path d="M186 150 L190 182"/>
+    </g>
+    <g stroke="#1aa538" stroke-width="5"><path d="M132 248 L128 262"/><path d="M146 252 L146 266"/><path d="M160 250 L164 264"/><path d="M174 246 L180 258"/></g>
+  </g>
+</svg>
