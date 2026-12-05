@@ -24,7 +24,7 @@
 - `src/engine/payment.ts` — faan-to-points table and four-seat settlement.
 - `src/engine/payment.test.ts` — payment table, discard/self-draw amounts and balanced deltas.
 - `src/ui/` — plain DOM playable table and high-contrast tablet layout.
-- `src/ui/table.ts` — engine-driven table using stored difficulty (default 普通), generated Web Audio tones, scoring overlay, large-button settings panel, guarded `mj.settings` and `mj.game` storage for settings, scores and dealer/round rotation.
+- `src/ui/table.ts` — engine-driven table using stored difficulty (default 普通), generated Web Audio tones, scoring overlay, large-button settings panel, guarded `mj.settings`, `mj.game` and `mj.records` storage for settings, scores, dealer/round rotation and top-10 game totals; top-right 新遊戲/紀錄/設定 buttons.
 - `src/ui/table.css` — large tiles/buttons, separated draw, central claim banner, responsive tablet layout, internally scrolling scoring/settings panels with fixed controls.
 - `public/tiles/` — FluffyStuff Regular tile SVGs (Haku adapted with a blue HK-style frame), a project-drawn 一索 bird and eight project-drawn flower/season symbols, all CC0.
 - `public/sounds/` — discard, claim-alert and win sounds (Kenney, CC0).

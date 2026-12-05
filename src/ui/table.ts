@@ -33,6 +33,16 @@ function saveStored(key: string, value: unknown): void {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Continue in memory. */ }
 }
 
+interface GameRecord { score: number; date: string; }
+
+function loadRecords(): GameRecord[] {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem('mj.records') ?? '[]');
+    return Array.isArray(value) ? value.filter((record): record is GameRecord => record !== null &&
+      typeof record === 'object' && Number.isFinite(record.score) && typeof record.date === 'string') : [];
+  } catch { return []; }
+}
+
 function loadSettings(): Settings {
   const saved = readStored<Settings>('mj.settings');
   const faanCap = Number.isInteger(saved.faanCap) && saved.faanCap! >= 8 && saved.faanCap! <= 13
@@ -338,9 +348,11 @@ export function startTable(): void {
     humanControls(human);
     app.append(human);
     app.querySelectorAll<HTMLElement>('.discards').forEach(grid => { grid.scrollTop = grid.scrollHeight; });
+    const topButtons = element('div', 'top-buttons');
     const settingsButton = button('設定', openSettings);
     settingsButton.classList.add('settings-button');
-    app.append(settingsButton);
+    topButtons.append(button('新遊戲', confirmNewGame), button('紀錄', openRecords), settingsButton);
+    app.append(topButtons);
     if (state.pending.kind === 'handOver') {
       const result = state.pending.result;
       const overlay = element('div', 'overlay');
@@ -430,6 +442,82 @@ export function startTable(): void {
 
   function signed(value: number): string {
     return value < 0 ? `−${Math.abs(value)}` : value > 0 ? `+${value}` : '0';
+  }
+
+  /** Opens a full-screen panel like 設定; fill() adds its content and may call close(). */
+  function openPanel(title: string, fill: (content: HTMLElement, close: () => void) => void): void {
+    clearTimeout(timer);
+    settingsOpen = true;
+    const overlay = element('div', 'settings-overlay');
+    const panel = element('section', 'settings-panel');
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-label', title);
+    const header = element('header', 'settings-header');
+    const content = element('div', 'settings-content');
+    const background = Array.from(app.children) as HTMLElement[];
+    background.forEach(node => { node.inert = true; });
+    const close = () => {
+      settingsOpen = false;
+      overlay.remove();
+      background.forEach(node => { node.inert = false; });
+      update();
+    };
+    const closeButton = button('關閉', close);
+    header.append(element('h1', '', title), closeButton);
+    panel.append(header, content);
+    overlay.append(panel);
+    app.append(overlay);
+    fill(content, close);
+    closeButton.focus({ preventScroll: true });
+    overlay.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); close(); } });
+  }
+
+  function formatDate(date: string): string {
+    const [year, month, day] = date.split('-').map(Number);
+    return `${year}年${month}月${day}日`;
+  }
+
+  function confirmNewGame(): void {
+    openPanel('新遊戲', (content, close) => {
+      content.append(element('p', 'panel-message', '確定開始新遊戲？'),
+        element('p', 'panel-message', `你今次總分 ${signed(scores[0])} 會記入紀錄，四家分數重設為 0，由東圈開始。`));
+      const area = element('div', 'reset-area');
+      area.append(button('確定', () => {
+        if (scores.some(score => score !== 0)) {
+          const now = new Date();
+          const date = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+          const records = [...loadRecords(), { score: scores[0], date }].sort((a, b) => b.score - a.score).slice(0, 10);
+          saveStored('mj.records', records);
+        }
+        scores.fill(0);
+        state = newHand({ dealer: 0, roundWind: 'east', roundStartDealer: 0, settings });
+        settled = false;
+        selected = null;
+        selectedIndex = -1;
+        saveGame();
+        close();
+      }), button('取消', close));
+      content.append(area);
+    });
+  }
+
+  function openRecords(): void {
+    openPanel('最高分紀錄', content => {
+      const records = loadRecords();
+      if (!records.length) {
+        content.append(element('p', 'panel-message', '未有紀錄。按「新遊戲」時，你的總分會記入這裏。'));
+        return;
+      }
+      const list = element('ol', 'records');
+      records.forEach(record => {
+        const row = element('li', 'record-row');
+        row.append(element('strong', record.score < 0 ? 'negative' : 'positive', signed(record.score)),
+          element('span', '', formatDate(record.date)));
+        list.append(row);
+      });
+      content.append(list);
+    });
   }
 
   function openSettings(): void {

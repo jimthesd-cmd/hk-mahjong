@@ -17,7 +17,7 @@
 - Deal 13 each, dealer draws a 14th. Flowers are set aside and replaced from the back of the wall at once (also during the deal). Kong replacement also from the back. Hand ends as a draw (流局) when the wall is empty.
 - Claims on a discard: 食糊 > 碰/槓 > 上 (chow, left player's discard only). Several 食糊 claims: the player nearest after the discarder wins (one winner only).
 - Kongs: exposed (from discard), concealed, added (加槓 to an exposed pung). An added kong can be robbed (搶槓) by a player who wins on that tile. A concealed kong cannot be robbed.
-- Dealer stays on dealer win or draw game; otherwise the next seat becomes dealer. Round wind moves on after all four seats have dealt. Endless: rounds keep rotating 東→南→西→北→東; 新一局 starts the next hand; 設定 has a reset-scores button.
+- Dealer stays on dealer win or draw game; otherwise the next seat becomes dealer. Round wind moves on after all four seats have dealt. Endless: rounds keep rotating 東→南→西→北→東; 新一局 starts the next hand; 設定 has a reset-scores button. Top right: 新遊戲 (after confirming, saves your total to the records if any score is not 0, resets all scores to 0 and restarts 東圈 with you as dealer) and 紀錄 (your top 10 game totals with dates, stored in localStorage `mj.records`).
 - No liability rules (包牌), no false-win penalty, no multiple winners.
 
 ### Faan (limit = the faan cap)
