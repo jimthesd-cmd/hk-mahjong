@@ -99,7 +99,6 @@ export function startTable(): void {
     roundStartDealer: isSeat(saved.roundStartDealer) ? saved.roundStartDealer : dealer });
   let selected: PlayTile | null = null;
   let selectedIndex = -1;
-  let hint: Action | null = null;
   let audio: AudioContext | undefined;
   let soundedPending: typeof state.pending | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -163,18 +162,6 @@ export function startTable(): void {
     return { tiles, drawn: index >= 0 ? drawn : null };
   }
 
-  function showHint(): void {
-    hint = chooseTurnAction(state, 0, Math.random, '普通');
-    selected = null;
-    selectedIndex = -1;
-    if (hint.type === 'discard') {
-      const tile = hint.tile;
-      selectedIndex = humanTiles().tiles.findIndex(held => sameTile(held, tile));
-      selected = humanTiles().tiles[selectedIndex];
-    }
-    render();
-  }
-
   function saveGame(): void {
     const rotation = state.pending.kind === 'handOver'
       ? nextHand(state.pending.result, state.dealer, state.roundWind)
@@ -215,7 +202,6 @@ export function startTable(): void {
       const kongAdded = after[changed].split('kong').length > before[changed].split('kong').length;
       say(kongAdded ? '槓' : kind === 'chow' ? '上' : kind === 'pung' ? '碰' : '槓');
     }
-    hint = null;
     selected = null;
     selectedIndex = -1;
     update();
@@ -270,8 +256,6 @@ export function startTable(): void {
   function offer(label: string, action: Action, tiles: readonly Tile[] = []): HTMLButtonElement {
     const node = button(label, () => decide(action));
     tiles.forEach(tile => node.append(tileView(tile)));
-    if (hint?.type === action.type && (action.type !== 'concealedKong' && action.type !== 'addedKong' ||
-      (hint.type === action.type && sameTile(hint.tile, action.tile)))) node.classList.add('hinted');
     return node;
   }
 
@@ -287,7 +271,6 @@ export function startTable(): void {
     sorted.forEach((tile, index) => {
       const node = button('', () => {
         selected = tile;
-        hint = null;
         selectedIndex = index;
         render();
       });
@@ -304,7 +287,7 @@ export function startTable(): void {
     else if (pending.seat !== 0) prompt.textContent = `${names[pending.seat]}${pending.kind === 'claim' ? '考慮上碰槓' : '打牌中'}`;
     else if (pending.kind === 'flower') {
       prompt.textContent = '可以花糊';
-      actions.append(offer('花糊', { type: 'win' }), button('提示', showHint), offer('過', { type: 'pass' }));
+      actions.append(offer('花糊', { type: 'win' }), offer('過', { type: 'pass' }));
     } else if (pending.kind === 'claim') {
       const labels = { win: '食糊', pung: '碰', kong: '槓', chow: '上', pass: '過' };
       prompt.textContent = '可以' + pending.options.filter(option => option !== 'pass').map(option => labels[option]).join('、');
@@ -328,7 +311,7 @@ export function startTable(): void {
       pending.addedKongs.forEach(tile => actions.append(offer('槓（加槓）', { type: 'addedKong', tile }, [tile])));
       const discard = button('打牌', () => { if (selected) decide({ type: 'discard', tile: selected }); });
       discard.disabled = selected === null;
-      actions.append(button('提示', showHint), discard);
+      actions.append(discard);
     }
     panel.append(hand);
     if ((pending.kind === 'claim' || pending.kind === 'flower') && pending.seat === 0) {
@@ -423,7 +406,6 @@ export function startTable(): void {
       const next = button('新一局', () => {
         state = newHand({ ...nextHand(result, state.dealer, state.roundWind), settings });
         settled = false;
-        hint = null;
         selected = null;
         selectedIndex = -1;
         saveGame();
